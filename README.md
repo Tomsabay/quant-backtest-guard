@@ -8,6 +8,7 @@
 
 专为 **A股 / 美股** 量化策略（`pandas` / `Backtrader` / 聚宽 `jqdata` / `QMT` / `PTrade` / `AKShare` / `Tushare`）打造的零依赖回测防未来函数静态体检工具 & Claude Code / Cursor Skill。
 
+> **Zero-Install 20ms Online AST Sandbox (EN / 中文)**: <https://stylefuse.top/quant-guard/>  
 > **Alipay SkillPay 官方买断包（¥19.90）**: <https://skillpay.alipay.com/shelf/product?productId=P0806000215821153&merchantId=2088522331444507>  
 > **Live Cross-Exchange Funding-Rate & Polymarket Radar**: <https://stylefuse.top/arb/>  
 > **Multi-Agent Architecture & Guardrails Audit**: <https://stylefuse.top/agent-audit/>

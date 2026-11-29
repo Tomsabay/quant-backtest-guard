@@ -1,10 +1,12 @@
 import importlib.util
+import sys
 from pathlib import Path
 import tempfile
 
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "quant_guard.py"
 spec = importlib.util.spec_from_file_location("quant_guard", SCRIPT)
 mod = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = mod
 spec.loader.exec_module(mod)
 
 

@@ -65,9 +65,30 @@ def run_backtest(df):
     assert score == 100 and findings == [], (score, findings)
 
 
+def test_crypto_perp_v02_rules():
+    code = """
+import pandas as pd
+# Binance USDT perpetual backtest
+top_wallets = wallets_df.nlargest(10, 'monthly_pnl')
+df['signal'] = -1
+commission = 0.0004
+buy_and_hold = df['close'].pct_change().cumsum()
+df['strategy_ret'] = df['signal'].shift(1) * df['close'].pct_change() - commission
+"""
+    score, findings = mod.audit_python_source("perp.py", code)
+    codes = {f.code for f in findings}
+    for expected in (
+        "LOOKAHEAD_UNIVERSE_SELECTION",
+        "CRYPTO_PERP_MISSING_FUNDING",
+        "BASELINE_MISSING_CONSTANT_SHORT",
+    ):
+        assert expected in codes, f"missing {expected} in {codes}"
+
+
 if __name__ == "__main__":
     test_leaky_ashare_strategy()
     test_clean_strategy_passes()
+    test_crypto_perp_v02_rules()
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "s.py"
         p.write_text("df['s'] = df['c'].shift(-1)\n", encoding="utf-8")

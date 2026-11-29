@@ -258,6 +258,50 @@ def audit_python_source(filename: str, text: str) -> Tuple[int, List[Finding]]:
                 )
             )
 
+    # 11. Full-window universe selection via sort_values / nlargest / rank on PnL or return columns
+    for idx, line in enumerate(lines, start=1):
+        if re.search(r"\.(?:nlargest|sort_values|rank)\s*\(", line) and re.search(r"pnl|return|ret|sharpe|perf|profit|cumret", line, re.I):
+            if not re.search(r"rolling|expanding|train|in_sample|is_window|prev_|prior_|shift\s*\(", line, re.I):
+                findings.append(
+                    Finding(
+                        "LOOKAHEAD_UNIVERSE_SELECTION",
+                        "WARN",
+                        filename,
+                        idx,
+                        "检测到按收益/PnL 指标调用 `nlargest/sort_values/rank` 筛选标的或钱包池，若与回测窗口重叠将引入选池未来偏差。",
+                        "严格用前序样本内窗口（如上期 rolling/expanding 窗口）确定标的池，再在下一期样本外窗口执行回测。",
+                    )
+                )
+
+    # 12. Crypto perpetuals backtest missing funding rate cost/carry
+    if re.search(r"perp|perpetual|usdt[-_/]?(?:perp|swap)|binance_futures|bybit|hyperliquid|永续合约|合约回测", text, re.I):
+        if not re.search(r"funding|funding_rate|资金费率", text, re.I):
+            findings.append(
+                Finding(
+                    "CRYPTO_PERP_MISSING_FUNDING",
+                    "WARN",
+                    filename,
+                    1,
+                    "检测到加密永续合约回测，但全文未计入资金费率（funding rate）收支，跨周/跨月持仓收益易严重失真。",
+                    "按 8h/1h 历史资金费率序列扣减或计入 `pos.shift(1) * funding_rate` 持仓资金费用。",
+                )
+            )
+
+    # 13. Short-capable strategy compared only against buy-and-hold (missing always-short baseline)
+    has_short_signal = bool(re.search(r"short_entries|short_exits|always_short|side\s*==\s*['\"]short['\"]|\bshort_pos\b|-\s*1\b", text, re.I))
+    has_buy_hold_only = bool(re.search(r"buy_and_hold|buy_hold|bh_ret|benchmark", text, re.I))
+    if has_short_signal and has_buy_hold_only and not re.search(r"always_short|constant_short|short_baseline|short_hold", text, re.I):
+        findings.append(
+            Finding(
+                "BASELINE_MISSING_CONSTANT_SHORT",
+                "INFO",
+                filename,
+                1,
+                "检测到含做空信号的策略仅与 Buy-and-Hold 基准对比，若熊市期间策略长期空仓/满仓空，易把“一直做空”误判为选时 Alpha。",
+                "同时输出 Always-Long 与 Always-Short 两个常数基准，确认策略显著跑赢对应方向常数持仓。",
+            )
+        )
+
     score = 100
     for f in findings:
         score -= 22 if f.severity == "ERROR" else (10 if f.severity == "WARN" else 3)

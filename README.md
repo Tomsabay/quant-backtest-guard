@@ -4,6 +4,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](scripts/quant_guard.py)
 
+
+```bash
+# Install as an Agent Skill (Claude Code / Codex / Cursor / Antigravity / OpenClaw)
+npx skills add Tomsabay/quant-backtest-guard
+```
 **Zero-dependency Python AST & static linter that catches 10 fatal backtest traps (look-ahead bias, full-sample scaler leakage, missing A-share T+1 / price-limit filters, zero friction, survivorship bias, and OOS-free grid-search overfitting) in 20ms before live trading.**
 
 专为 **A股 / 美股** 量化策略（`pandas` / `Backtrader` / 聚宽 `jqdata` / `QMT` / `PTrade` / `AKShare` / `Tushare`）打造的零依赖回测防未来函数静态体检工具 & Claude Code / Cursor Skill。
